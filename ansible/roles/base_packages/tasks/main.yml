@@ -1,0 +1,16 @@
+---
+
+# roles/base_packages/tasks/main.yml
+
+- name: Install base packages
+  apt:
+    name:
+      - git
+      - curl
+      - unzip
+      - gnupg
+      - ca-certificates
+      - apt-transport-https
+    state: present
+    update_cache: true
+    cache_valid_time: 3600

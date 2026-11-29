@@ -1,0 +1,12 @@
+---
+# Workstation setup: base packages, Azure CLI and Terraform
+
+- name: Configure the tflab Workstation
+  hosts: localhost
+  connection: local
+  become: true
+
+  roles:
+    - base_packages
+    - azure_cli
+    - terraform
