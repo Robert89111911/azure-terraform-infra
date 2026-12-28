@@ -6,7 +6,7 @@ variable "subscription_id" {
 variable "location" {
   description = "Azure region for all resources"
   type        = string
-  default     = "northeurope"
+  default     = "eastus"
 }
 
 variable "project" {
@@ -49,4 +49,22 @@ variable "subnets" {
 variable "admin_ip_cidr" {
   description = "Your public IP in CIDR form, allowed to SSH (e.g. 203.0.113.10/32)"
   type        = string
+}
+
+variable "vm_size" {
+  description = "VM size"
+  type        = string
+  default     = "Standard_D2s_v4"
+}
+
+variable "admin_username" {
+  description = "Admin username for the VM"
+  type        = string
+  default     = "azureuser"
+}
+
+variable "ssh_public_key_path" {
+  description = "Path to the SSH public key"
+  type        = string
+  default     = "~/.ssh/azure_lab.pub"
 }

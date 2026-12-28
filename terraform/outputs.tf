@@ -17,3 +17,8 @@ output "subnet_ids" {
   description = "Map of subnet name to subnet ID"
   value       = { for k, s in azurerm_subnet.main : k => s.id }
 }
+
+output "frontend_public_ip" {
+  description = "Public IP of the frontend VM"
+  value       = azurerm_public_ip.frontend.ip_address
+}
