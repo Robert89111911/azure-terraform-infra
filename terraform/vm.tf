@@ -1,14 +1,6 @@
-resource "azurerm_public_ip" "frontend" {
-  name                = "pip-vm-frontend"
-  resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  tags                = local.common_tags
-}
-
-resource "azurerm_network_interface" "frontend" {
-  name                = "nic-vm-frontend"
+resource "azurerm_network_interface" "web" {
+  count               = var.web_vm_count
+  name                = "nic-vm-web-${count.index + 1}"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   tags                = local.common_tags
@@ -17,19 +9,39 @@ resource "azurerm_network_interface" "frontend" {
     name                          = "internal"
     subnet_id                     = azurerm_subnet.main["frontend"].id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.frontend.id
   }
 }
 
-resource "azurerm_linux_virtual_machine" "frontend" {
-  name                  = "vm-frontend"
+resource "azurerm_network_interface_backend_address_pool_association" "web" {
+  count                   = var.web_vm_count
+  network_interface_id    = azurerm_network_interface.web[count.index].id
+  ip_configuration_name   = "internal"
+  backend_address_pool_id = azurerm_lb_backend_address_pool.web.id
+}
+
+resource "azurerm_network_interface_nat_rule_association" "ssh" {
+  count                 = var.web_vm_count
+  network_interface_id  = azurerm_network_interface.web[count.index].id
+  ip_configuration_name = "internal"
+  nat_rule_id           = azurerm_lb_nat_rule.ssh[count.index].id
+}
+
+resource "azurerm_linux_virtual_machine" "web" {
+  count                 = var.web_vm_count
+  name                  = "vm-web-${count.index + 1}"
   resource_group_name   = azurerm_resource_group.main.name
   location              = azurerm_resource_group.main.location
   size                  = var.vm_size
   admin_username        = var.admin_username
-  network_interface_ids = [azurerm_network_interface.frontend.id]
+  network_interface_ids = [azurerm_network_interface.web[count.index].id]
   custom_data           = filebase64("${path.module}/cloud-init.yaml")
   tags                  = local.common_tags
+
+  # cloud-init needs outbound internet (apt), so the outbound rule must exist first
+  depends_on = [
+    azurerm_lb_outbound_rule.web,
+    azurerm_network_interface_backend_address_pool_association.web,
+  ]
 
   admin_ssh_key {
     username   = var.admin_username

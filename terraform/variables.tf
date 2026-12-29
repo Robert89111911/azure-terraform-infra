@@ -68,3 +68,9 @@ variable "ssh_public_key_path" {
   type        = string
   default     = "~/.ssh/azure_lab.pub"
 }
+
+variable "web_vm_count" {
+  description = "Number of web VMs behaind the LB"
+  type        = number
+  default     = 2
+}

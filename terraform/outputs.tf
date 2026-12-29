@@ -18,7 +18,7 @@ output "subnet_ids" {
   value       = { for k, s in azurerm_subnet.main : k => s.id }
 }
 
-output "frontend_public_ip" {
-  description = "Public IP of the frontend VM"
-  value       = azurerm_public_ip.frontend.ip_address
+output "lb_public_ip" {
+  description = "Public IP of the LB"
+  value       = azurerm_public_ip.lb.ip_address
 }

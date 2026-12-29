@@ -7,6 +7,13 @@ terraform {
       version = "~> 4.0"
     }
   }
+
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate"
+    storage_account_name = "sttfstaterobert12345"
+    container_name       = "tfstate"
+    key                  = "azure-terraform-lab.tfstate"
+  }
 }
 
 provider "azurerm" {
